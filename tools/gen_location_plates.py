@@ -25,7 +25,7 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(r"E:/FNI")
-COMFY = os.environ.get("FNI_COMFY", "http://<TOMBSTONE_TS_IP>:8188").rstrip("/")
+COMFY = os.environ.get("FNI_COMFY", "http://100.104.7.72:8188").rstrip("/")
 WF = Path(r"C:/Users/gsfny/Downloads/ComfyUI_00108_.json")
 
 POS_MAIN = "135"

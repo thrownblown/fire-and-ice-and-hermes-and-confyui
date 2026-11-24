@@ -34,7 +34,7 @@ ROOT = Path(__file__).resolve().parent.parent
 LEDGER = ROOT / "manifests" / "photoreal_sheet_chain.jsonl"
 SHEET_DIR = ROOT / "refs" / "characters"
 
-RIGS = {"5090": "http://<TOMBSTONE_TS_IP>:8188", "localhost": "http://127.0.0.1:8188"}
+RIGS = {"5090": "http://100.104.7.72:8188", "localhost": "http://127.0.0.1:8188"}
 
 
 def get(base: str, path: str, timeout: int = 30):

@@ -36,7 +36,7 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(r"E:/FNI")
-COMFY = os.environ.get("FNI_COMFY", "http://<TOMBSTONE_TS_IP>:8188")
+COMFY = os.environ.get("FNI_COMFY", "http://100.104.7.72:8188")
 LORA_ROOT = "/home/thrownblown/comfyvenv/ComfyUI/models/loras"
 
 CATALOG = ROOT / "manifests" / "lora_catalog_5090.jsonl"

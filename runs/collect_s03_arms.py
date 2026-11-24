@@ -23,7 +23,7 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(r"E:/FNI")
-COMFY = "http://<TOMBSTONE_TS_IP>:8188"
+COMFY = "http://100.104.7.72:8188"
 DEST = ROOT / "runs" / "T0017_s03_technicolor-audio-only" / "arms"
 WANT_TAKES = tuple(int(t) for t in (os.environ.get("FNI_ARM_TAKES") or "2,3,4,5").split(",") if t.strip())
 WANT = [(f"S03-c0{c}_audioOnly_t0{t}_00001_.mp4", t)

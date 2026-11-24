@@ -41,7 +41,7 @@ OFFSET = ROOT / "runs" / "yolo_diag" / "watcher.offset"
 ORCH = ROOT / "runs" / "yolo_full_movie.py"
 DRIVER_SRC = ROOT / "runs" / "build_technicolor_audio_only.py"
 PY = str(ROOT / ".venv" / "Scripts" / "python.exe")
-COMFY_5090 = "http://<TOMBSTONE_TS_IP>:8188"
+COMFY_5090 = "http://100.104.7.72:8188"
 
 sys.path.insert(0, str(ROOT))
 from core import gf_client as gf  # noqa: E402  — endpoint + token live there

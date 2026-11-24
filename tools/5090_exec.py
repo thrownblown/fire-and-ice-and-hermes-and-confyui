@@ -25,7 +25,7 @@ import time
 import urllib.request
 import urllib.error
 
-COMFY = "http://<TOMBSTONE_TS_IP>:8188"
+COMFY = "http://100.104.7.72:8188"
 
 
 def _post(url, payload, timeout=60):

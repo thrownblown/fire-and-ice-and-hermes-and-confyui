@@ -13,7 +13,7 @@ import re
 import sys
 import urllib.request
 
-DEFAULT = os.environ.get("FNI_COMFY", "http://<TOMBSTONE_TS_IP>:8188")
+DEFAULT = os.environ.get("FNI_COMFY", "http://100.104.7.72:8188")
 
 # pack label -> (github repo, regex matching its node class names)
 PACKS = [

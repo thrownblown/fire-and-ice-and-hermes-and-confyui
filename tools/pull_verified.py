@@ -22,7 +22,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-COMFY = "http://<TOMBSTONE_TS_IP>:8188"
+COMFY = "http://100.104.7.72:8188"
 
 
 def probe_duration(p: Path):

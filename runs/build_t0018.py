@@ -27,7 +27,7 @@ RUN = ROOT / "runs" / "T0018_s03_vlm-prompt-fl2va"
 SRC_GRAPH = ROOT / "runs" / "T0003_s03_fl2va-srcfflf" / "s03-c01.json"
 SRC_TXT = ROOT / "runs" / "T0003_s03_fl2va-srcfflf" / "s03-c01.txt"
 
-COMFY_5090 = os.environ.get("FNI_COMFY", "http://<TOMBSTONE_TS_IP>:8188")
+COMFY_5090 = os.environ.get("FNI_COMFY", "http://100.104.7.72:8188")
 LM = os.environ.get("FNI_LM", "http://127.0.0.1:1234/v1/chat/completions")
 VLM = os.environ.get("FNI_VLM", "qwen3-vl-8b-instruct-abliterated-v2.0@q4_k_s")
 

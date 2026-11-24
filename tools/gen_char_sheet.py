@@ -28,7 +28,7 @@ from pathlib import Path
 
 ROOT = Path(r"E:/FNI")
 TEMPLATE = ROOT / "graphs" / "H3CharSheet_technicolor.json"
-COMFY = os.environ.get("FNI_COMFY", "http://<TOMBSTONE_TS_IP>:8188").rstrip("/")
+COMFY = os.environ.get("FNI_COMFY", "http://100.104.7.72:8188").rstrip("/")
 
 # node ids in the template
 NODE_LOAD_IMAGE = "25"

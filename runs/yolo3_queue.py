@@ -61,6 +61,9 @@ def main() -> None:
                     help="where a take-02 seed exists, reuse it so prompt/plate is the only variable")
     ap.add_argument("--plated-only", action="store_true",
                     help="only chunks whose scene resolves to a settled plate")
+    ap.add_argument("--subjects-only", action="store_true",
+                    help="skip chunks with no sheeted subject (they cannot render in this mode; "
+                         "recorded as no_cast for the no-cast mode)")
     ap.add_argument("--dry-run", action="store_true", help="print the plan, queue nothing")
     args = ap.parse_args()
 
@@ -90,6 +93,32 @@ def main() -> None:
         scene_of = {r["chunk_id"]: r["scene"] for r in
                     (json.loads(l) for l in (ROOT / "fullrun" / "chunks.jsonl").read_text(encoding="utf-8").splitlines() if l.strip())}
         have = [c for c in have if B.has_plate(scene_of.get(c, ""))]
+
+    # Chunks with NO sheeted subject cannot render in this mode at all — the builder aborts on them
+    # ("no sheeted subjects"), and there are ~98 of them (the painted-map montage and other cast-less
+    # beats). Retrying them every pass would burn a build each (about a minute apiece) to fail the
+    # same way, so record them once as skipped and leave them for the no-cast mode.
+    if args.subjects_only:
+        import os as _os
+        cand = _os.environ.get("FNI_CHUNK_LEDGER") or ""
+        led = (ROOT / cand) if cand else (ROOT / "fullrun" / "chunks_named.jsonl")
+        if not led.exists():
+            led = ROOT / "fullrun" / "chunks.jsonl"
+        subj = {}
+        for line in led.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                r = json.loads(line)
+                subj[r["chunk_id"]] = bool(r.get("stamped_names"))
+        keep, skipped = [], []
+        for c in have:
+            (keep if subj.get(c, False) else skipped).append(c)
+        for c in skipped:
+            st["chunks"].setdefault(c, {})["no_cast"] = now()
+        if skipped:
+            save(state_path, st)
+            print("  %d chunk(s) have no sheeted subject — recorded as no_cast, not queued (they "
+                  "need the no-cast mode)" % len(skipped))
+        have = keep
 
     todo = [c for c in have if not st["chunks"].get(c, {}).get("queued")]
     reused = sum(1 for c in todo if args.reuse_t02_seed and st2.get(c, {}).get("seed"))

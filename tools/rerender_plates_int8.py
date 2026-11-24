@@ -26,7 +26,7 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-RIG = "http://<TOMBSTONE_TS_IP>:8188"        # the 5090: the only box with the int8_convrot CLIP
+RIG = "http://100.104.7.72:8188"        # the 5090: the only box with the int8_convrot CLIP
 BG = ROOT / "refs" / "backgrounds"
 INT8 = "Huihui-Qwen3-VL-4B-Instruct-abliterated-int8_convrot.safetensors"
 

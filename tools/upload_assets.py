@@ -23,7 +23,7 @@ ROOT = Path(r"E:/FNI")
 
 TARGETS = {
     "4090": os.environ.get("FNI_PLATE_COMFY", "http://127.0.0.1:8188").rstrip("/"),
-    "5090": os.environ.get("FNI_COMFY", "http://<TOMBSTONE_TS_IP>:8188").rstrip("/"),
+    "5090": os.environ.get("FNI_COMFY", "http://100.104.7.72:8188").rstrip("/"),
 }
 
 

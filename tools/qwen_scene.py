@@ -139,7 +139,7 @@ def main():
     ap.add_argument("--seed", type=int, default=12345)
     ap.add_argument("--outdir", default=str(OUTDIR))
     ap.add_argument("--dry-run", action="store_true")
-    ap.add_argument("--comfy", default=os.environ.get("FNI_COMFY", "http://<TOMBSTONE_TS_IP>:8188"))
+    ap.add_argument("--comfy", default=os.environ.get("FNI_COMFY", "http://100.104.7.72:8188"))
     args = ap.parse_args()
 
     global COMFY

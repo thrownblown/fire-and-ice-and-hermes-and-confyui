@@ -16,7 +16,7 @@ import fullrun  # noqa: E402
 ROOT = Path(r"E:/FNI")
 T0003 = ROOT / "runs" / "T0003_s03_fl2va-srcfflf"
 RUN = ROOT / "runs" / "T0019_s03_vlm-prompt-sweep"
-COMFY = os.environ.get("FNI_COMFY", "http://<TOMBSTONE_TS_IP>:8188")
+COMFY = os.environ.get("FNI_COMFY", "http://100.104.7.72:8188")
 FULLRUN_COMFY = fullrun.COMFY
 
 CHUNK_SHOTS = {

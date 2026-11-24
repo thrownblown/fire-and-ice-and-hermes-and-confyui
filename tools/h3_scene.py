@@ -28,7 +28,7 @@ ROOT = Path(r"E:/FNI")
 RUN = ROOT / "runs" / "subhuman-krea2"
 SCENES = RUN / "scenes"
 SCAFFOLD = ROOT / "runs" / "T0003_s03_fl2va-srcfflf" / "s03-c01.json"
-COMFY = "http://<TOMBSTONE_TS_IP>:8188"
+COMFY = "http://100.104.7.72:8188"
 
 # node ids from the T0003 FL2VA graph
 NODE_I2V = "136"      # MiniMaxH3ImageToVideo

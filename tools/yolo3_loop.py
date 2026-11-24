@@ -33,7 +33,7 @@ from pathlib import Path
 
 ROOT = Path(r"E:/FNI")
 PY = str(ROOT / ".venv" / "Scripts" / "python.exe")
-COMFY = os.environ.get("FNI_COMFY", "http://<TOMBSTONE_TS_IP>:8188").rstrip("/")
+COMFY = os.environ.get("FNI_COMFY", "http://100.104.7.72:8188").rstrip("/")
 STATE3 = ROOT / "runs" / "yolo3_state.json"       # take-02 pass (legacy filename)
 
 

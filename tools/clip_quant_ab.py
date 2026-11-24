@@ -126,7 +126,7 @@ def judge(a: Path, b: Path, prompt: str) -> dict:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--graph", required=True)
-    ap.add_argument("--int8-rig", default="http://<TOMBSTONE_TS_IP>:8188")
+    ap.add_argument("--int8-rig", default="http://100.104.7.72:8188")
     ap.add_argument("--fp8-rig", default="http://127.0.0.1:8188")
     ap.add_argument("--outdir", default=str(ROOT / "runs" / "clip_quant_ab"))
     a = ap.parse_args()

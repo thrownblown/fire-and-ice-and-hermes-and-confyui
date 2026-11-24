@@ -17,7 +17,7 @@ import time
 import urllib.request
 import urllib.error
 
-COMFY = os.environ.get("FNI_COMFY", "http://<TOMBSTONE_TS_IP>:8188").rstrip("/")
+COMFY = os.environ.get("FNI_COMFY", "http://100.104.7.72:8188").rstrip("/")
 
 
 def _post(url: str, payload: dict) -> dict:

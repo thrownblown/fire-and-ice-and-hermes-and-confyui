@@ -31,7 +31,7 @@ ROOT = Path(r"E:/FNI")
 RUN = ROOT / "runs" / "subhuman-krea2"
 
 RIGS = {
-    "5090": "http://<TOMBSTONE_TS_IP>:8188",
+    "5090": "http://100.104.7.72:8188",
     "4090": "http://127.0.0.1:8188",
 }
 

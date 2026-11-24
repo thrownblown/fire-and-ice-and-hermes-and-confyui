@@ -33,7 +33,7 @@ import time
 import urllib.request
 import urllib.error
 
-COMFY = os.environ.get("FNI_COMFY", "http://<TOMBSTONE_TS_IP>:8188").rstrip("/")
+COMFY = os.environ.get("FNI_COMFY", "http://100.104.7.72:8188").rstrip("/")
 
 CKPT = "qwen_image_edit_2509_fp8_e4m3fn_scaled.safetensors"
 TEXTENC = "qwen_2.5_vl_7b_fp8_scaled.safetensors"

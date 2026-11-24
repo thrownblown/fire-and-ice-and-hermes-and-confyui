@@ -22,7 +22,7 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(r"E:/FNI")
-COMFY = os.environ.get("FNI_COMFY", "http://<TOMBSTONE_TS_IP>:8188").rstrip("/")
+COMFY = os.environ.get("FNI_COMFY", "http://100.104.7.72:8188").rstrip("/")
 STATE = ROOT / "runs" / "yolo_state.json"
 OUT = ROOT / "runs" / "yolo_output2"
 LEDGER = ROOT / "runs" / "yolo2_pull.jsonl"
