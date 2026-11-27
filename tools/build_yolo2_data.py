@@ -36,7 +36,12 @@ def graph_meta(gpath: Path) -> dict:
         ct = node.get("class_type", "")
         inp = node.get("inputs", {})
         if ct == "LoadImage":
-            img = inp.get("image", "")
+            # a graph can carry a LoadImage whose widget is empty (image: None) — the ref2v builder
+            # emits one per reference slot whether or not a file landed in it, so skip those rather
+            # than crashing the SPA bake on `"_plate_" in None`
+            img = inp.get("image")
+            if not img:
+                continue
             (plates if "_plate_" in img else sheets).append(img)
         elif ct == "RandomNoise":
             seed = inp.get("noise_seed")
