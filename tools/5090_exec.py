@@ -41,13 +41,19 @@ def _get(url, timeout=60):
         return json.loads(r.read().decode())
 
 
-def run(code: str, timeout_s: int = 180) -> dict:
+def run(code: str, timeout_s: int = 180, front: bool = False) -> dict:
     """Execute `code` on the 5090, return {'result': str, 'raw': history_record}."""
     g = {
         "1": {"class_type": "GODMT_Exec", "inputs": {"FUNC": code}},
         "2": {"class_type": "PreviewAny", "inputs": {"source": ["1", 0]}},
     }
-    r = _post(f"{COMFY}/prompt", {"prompt": g, "client_id": "fni-5090-exec"})
+    # front=True jumps the queue: without it an exec job waits behind every pending render
+    # (measured: a probe sat behind ~200 queued takes and timed out), which makes remote exec
+    # useless exactly when the box is busy.
+    payload = {"prompt": g, "client_id": "fni-5090-exec"}
+    if front:
+        payload["front"] = True
+    r = _post(f"{COMFY}/prompt", payload)
     if r.get("node_errors"):
         return {"error": "node_errors", "detail": r["node_errors"]}
     pid = r["prompt_id"]
@@ -70,6 +76,8 @@ def main(argv=None):
     p.add_argument("code", nargs="*", help="python body (sets `result = ...`)")
     p.add_argument("--file", dest="file", default=None)
     p.add_argument("--timeout", type=int, default=180)
+    p.add_argument("--front", action="store_true",
+                   help="jump the render queue (use while a pass is rendering)")
     p.add_argument("--poll", nargs=2, metavar=("BYTES", "PATH"),
                    help="poll remote file size against BYTES until reached")
     args = p.parse_args(argv)
@@ -86,7 +94,7 @@ def main(argv=None):
         )
         deadline = time.time() + args.timeout
         while time.time() < deadline:
-            out = run(code, timeout_s=60)
+            out = run(code, timeout_s=60, front=getattr(args, "front", False))
             if "error" in out:
                 print(json.dumps(out)); return 2
             print(json.dumps({"remote": out["result"]}))
@@ -100,7 +108,7 @@ def main(argv=None):
         code = open(args.file).read()
     if not code.strip():
         p.error("no code given")
-    out = run(code, timeout_s=args.timeout)
+    out = run(code, timeout_s=args.timeout, front=args.front)
     if "error" in out:
         print(json.dumps(out, indent=2), file=sys.stderr)
         return 2
