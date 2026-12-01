@@ -30,12 +30,9 @@ This is our exact configuration: **three references at once, ref2va int8_convrot
 attributes to the turbo path. The 8-step acc LoRA is a concrete, cheap A/B on a 3-sheet chunk
 (S03-c01), and it is the single highest-value change on this page.
 
-### RESULT — measured 2026-11-28, and the bleed is gone
+### RESULT — measured 2026-11-28. The turbo LoRA IS the bleed in the dialogue case, but it is NOT a general fix
 
-S03-c01, same chunk, **same seed 3489823577**, sheets/plate/audio/prompt identical. Only the LoRA and
-step count changed (`MiniMax-H3-Ref2VA-Acc-8Step` at 8 steps vs `ref2v_turbo_4step_v0.1` at 4).
-Sampler and scheduler deliberately left alone (`res_multistep`/simple) — the thread pairs its LoRA with
-euler + shift 12:3, which is the NEXT test if it were needed.
+**Run 1 (S03-c01, 3 sheets, two speakers, one shot per person).**
 
 | arm | shot 00067 | shot 00068 | shot 00069 | result |
 |---|---|---|---|---|
@@ -53,9 +50,41 @@ per-shot identity — so identity assignment remains unverified and would need p
 n=1 chunk, and 8 steps costs real time: the take-04 render ran for tens of minutes where the 4-step arm
 took a few.
 
-**Next:** repeat on 2–3 more multi-subject chunks (S03-c04, S11-c12, S25-c10 carry 2 sheets) to confirm
-it holds beyond one scene, and record the render duration per arm so the cost is a number rather than an
-impression.
+**Run 2 — three more multi-sheet chunks, same seeds, and the fix does NOT generalise:**
+
+| chunk | sheets | turbo 4-step | acc 8-step | winner |
+|---|---|---|---|---|
+| S03-c01 | 3 | this run 1 ok / 2 mismatch | **3 ok / 0 mismatch** | **8-step** |
+| G02-c01 | 2 | 0 ok / 2 mismatch | 1 ok / 1 mismatch | 8-step (partial) |
+| S11-c12 | 2 | **1 ok / 0 mismatch** | 0 ok / 1 mismatch (claims 2, shows 3) | **turbo** |
+| S25-c10 | 2 | 0 ok / 3 mismatch | 0 ok / 3 mismatch (5 vs 1 in every shot) | tie — both wrong |
+
+Two favour the 8-step LoRA, one favours turbo, one is a tie. **My first write-up ("the turbo path was
+the bleed") was over-confident from n=1, and the confirmation runs refuted it** — which is what they
+were for. The 8-step acceleration LoRA is not a drop-in improvement.
+
+**What the failures actually look like.** S25-c10 is the informative one: it claims **1 person per shot**
+and renders **5 in all three shots, identically in both arms** — and its ledger entry shows the reason
+is not the LoRA at all. `people_count [1,1,1]`, `stamped_names [DARKWOLF, LARN]`, `cast Larn, Teegra,
+Darkwolf, Nekron`, **`speakers []`** (no dialogue), location "Ice Peak, dragonhawks, lava". A
+four-character action beat whose per-shot claim says one person, with two sheets attached, renders the
+cast it is given. That is the mechanism we found before — **the cast follows the audio/sheets, not the
+per-shot claim** — and no LoRA choice addresses it.
+
+**A measurement hole found on the way (and fixed).** `shot_midpoints()` uses the SOURCE shot boundaries
+from `shots.jsonl`, but a chunk is a clamped render of them (our cap is 15 s). S11-c12's single source
+shot runs ~42 s, its midpoint computes to 21.33 s, the clip is 15.08 s — so ffmpeg seeked past the end
+and returned NO_FRAME with no explanation. Scope: **24 of 494 chunks (5%)** have a source shot exceeding
+the clamp, and 10 chunks already carry NO_FRAME rows in the take-3 corpus (their verdicts measured
+nothing). `tools/vlm_cast_check.py` now probes the clip duration and clamps sample times into range, and
+says so when it does. Note the residual weakness: for those chunks the sample lands at the clip's tail
+rather than the shot's midpoint, so their verdicts are valid but weaker.
+
+**Next, in order:** (1) S25-c10's real defect — a 4-character cast declared in a 1-person-per-shot
+chunk — which is a LEDGER/prompt problem, not a rendering one; (2) re-measure the 24 clamped chunks so
+the take-3 corpus has no silent holes; (3) if the LoRA is pursued at all, test the thread's full pairing
+(euler + shift 12:3) rather than the LoRA alone, since the sampling settings were the one variable we
+deliberately held fixed.
 
 ## 2. Motion-Context v0.8 — a pack we already run, upgraded for our exact problem
 

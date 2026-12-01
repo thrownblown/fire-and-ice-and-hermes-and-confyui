@@ -223,6 +223,24 @@ def main() -> int:
         outdir.mkdir(parents=True, exist_ok=True)
         claimed = claimed_counts(chunk, take) if take != "?" else {}
         mids = shot_midpoints(chunk)
+        # CLAMP sample times to the clip that actually exists. shots.jsonl carries the SOURCE shot
+        # boundaries, and a chunk is a clamped render of them (our cap is 15s), so a source shot can
+        # be longer than the clip: S11-c12's single source shot runs ~42s, its midpoint lands at
+        # 21.33s, the clip is 15.08s, and ffmpeg seeks past the end -> NO_FRAME with no explanation.
+        # Any chunk whose source shot outlasts its render used to measure nothing at all.
+        dur = 0.0
+        try:
+            pr = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                                 "-of", "json", str(clip_p)], capture_output=True, text=True, timeout=120)
+            dur = float(json.loads(pr.stdout)["format"]["duration"])
+        except Exception:  # noqa: BLE001
+            dur = 0.0
+        if dur > 0:
+            over = [(sid, mid) for sid, mid in mids if mid > dur - 0.3]
+            if over:
+                print("  note: %d shot(s) sampled beyond the %.2fs clip — clamped (source shot runs "
+                      "longer than this render)" % (len(over), dur))
+            mids = [(sid, max(0.3, min(mid, dur - 0.3))) for sid, mid in mids]
         print(f"\n{clip_p.name}  ({chunk}, take {take})")
         for sid, mid in mids:
             # A colon is ILLEGAL in a Windows filename, so `shot:00031.jpg` silently truncates to a

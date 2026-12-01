@@ -308,14 +308,19 @@ Last full re-review: 2026-10-31 → 2026-11-04 (`docs/h3_reddit_research_2026-11
 - TEST RUN (2026-11-28, FNI): S03-c01 take 04 vs take 03, SAME seed 3489823577, only LoRA+steps changed
   — `MiniMax-H3-Ref2VA-Acc-8Step` at 8 steps vs our `ref2v_turbo_4step_v0.1` at 4. The builder gained
   `--lora-name`/`--steps` so a pass can change exactly one thing.
-- **VERDICT: the turbo path was the bleed.** Baseline (turbo 4-step) showed 2 people where the prompt
-  claims 1, in 2 of 3 shots, all at 5/5 agreement. Experiment (acc 8-step, same seed) showed exactly 1
-  person in all 3 shots — 3/3 OK — with the montage at `runs/experiments/ab_S03-c01.jpg` confirming it
-  by eye. Row 1 and row 2 each drop from two figures to one. Caveats: n=1 chunk; per-shot IDENTITY is
-  still unverified because the ledger records only the per-shot COUNT plus the chunk's cast/speakers;
-  and 8 steps costs real time (tens of minutes vs a few). Next: the same test on 2-3 more multi-subject
-  chunks (S03-c04, S11-c12, S25-c10) with durations recorded. Verdict row:
+- **VERDICT (4 chunks, same-seed A/B): NOT a general fix.** S03-c01 (3 sheets, two speakers): turbo
+  showed 2 people where the prompt claims 1 in 2 of 3 shots; the 8-step LoRA was clean 3/3 — montage at
+  `runs/experiments/ab_S03-c01.jpg` confirms it by eye. But G02-c01 only improved partially (0/2 -> 1/1),
+  S11-c12 went the OTHER way (turbo 1 ok, 8-step 0 ok), and S25-c10 was unchanged in both arms (5 people
+  vs 1 claimed, every shot). So the turbo path IS the bleed in the two-speaker dialogue case and is not a
+  drop-in improvement generally. S25-c10 shows why: `people_count [1,1,1]` against a cast of
+  Larn/Teegra/Darkwolf/Nekron with NO speakers — a four-character action beat renders the cast it is
+  given regardless of the per-shot claim (the cast follows the audio/sheets, not the claim). Verdict rows:
   `runs/experiments/vlm_ab.jsonl`.
+- MEASUREMENT FIX from the same runs: `shot_midpoints()` uses SOURCE shot boundaries while a chunk is a
+  clamped render of them, so 24 of 494 chunks (5%) could seek past the clip end — S11-c12 asked for
+  21.33s of a 15.08s clip and returned NO_FRAME. `tools/vlm_cast_check.py` now clamps to the clip's real
+  duration and says when it does; 10 chunks already carry NO_FRAME rows in the take-3 corpus.
 
 ## [READ] "How First Frame Last Frame H3 work in practice?" (1y0qhon)
 - https://www.reddit.com/r/StableDiffusion/comments/1y0qhon/how_first_frame_last_frame_h3_work_in_practice/
