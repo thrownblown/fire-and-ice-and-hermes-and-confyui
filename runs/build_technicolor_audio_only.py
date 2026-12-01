@@ -259,6 +259,33 @@ def build_chunk_audio(row) -> Path | None:
     return out if (r.returncode == 0 and out.exists()) else None
 
 
+def apply_experiment_overrides(g: dict, args):
+    """Change exactly ONE kind of thing for an experiment: the LoRA name, or the sampler step count.
+
+    Community evidence (r/comfyui 1y4aqaz — three references at once on one 5090, i.e. our case) puts
+    the 4-step TURBO LoRA in the frame for our cast bleed: "turbo LoRAs always blur the boundary
+    attention and let original hands bleed back in" (leaked at 4 steps; held at 20), with the 8-step
+    acceleration LoRA at 8 steps holding clean AND running ~2x faster than 20 steps.
+
+    Called on BOTH the dry-run and queue paths, before finalize_graph, so the asset reconcile validates
+    the new LoRA against the box's legal list instead of after it. Returns (graph, nodes_changed).
+    """
+    if not (getattr(args, "lora_name", "") or getattr(args, "steps", 0)):
+        return g, 0
+    n = 0
+    for node in g.values():
+        if not isinstance(node, dict):
+            continue
+        ct = node.get("class_type")
+        if ct == "LoraLoaderModelOnly" and args.lora_name:
+            node.setdefault("inputs", {})["lora_name"] = args.lora_name
+            n += 1
+        elif ct == "BasicScheduler" and args.steps:
+            node.setdefault("inputs", {})["steps"] = int(args.steps)   # replaces the schedule link
+            n += 1
+    return g, n
+
+
 def build_audio_only_graph(row, sheet_names, plate_names, audio_name):
     """refrun's graph with the video branch removed and a single ref_audio added."""
     g = R.build_ref_graph(row, sheet_names, plate_names=plate_names)
@@ -298,6 +325,11 @@ def main():
     ap.add_argument("--subjects", help="comma-list to override the ledger's subjects (fixes mis-stamps)")
     ap.add_argument("--force", action="store_true",
                     help="queue despite guardrail warnings (crowd scene without blocking, etc.)")
+    ap.add_argument("--lora-name", default="",
+                    help="EXPERIMENT: override the LoRA for this render (e.g. the 8-step acceleration "
+                         "LoRA) — one variable at a time")
+    ap.add_argument("--steps", type=int, default=0,
+                    help="EXPERIMENT: override the sampler step count (replaces the scheduler link)")
     ap.add_argument("--shot-presence", action="store_true",
                     help="state WHO is on screen per shot from manifests/character_pass.jsonl, and "
                          "fix the retention span to the chunk's real shot count. Off = byte-identical "
@@ -410,8 +442,13 @@ def main():
 
     if not args.queue:
         g = build_audio_only_graph(row, sheet_names, plate_names, audio_name)
+        g, n_exp = apply_experiment_overrides(g, args)
+        exp_tag = "_exp" if n_exp else ""
+        if n_exp:
+            print(f"  EXPERIMENT: {n_exp} node(s) overridden — lora={args.lora_name or '(unchanged)'} "
+                  f"steps={args.steps or '(unchanged)'}", flush=True)
         g, tag = finalize_graph(g, args.chunk, args.take, text, args.seed)
-        (RUN_DIR / "graphs" / f"{tag}{dry_suffix}.json").write_text(json.dumps(g, indent=2))
+        (RUN_DIR / "graphs" / f"{tag}{exp_tag}{dry_suffix}.json").write_text(json.dumps(g, indent=2))
         inp = g["136"]["inputs"]
         print("DRY RUN OK — nothing queued, and no take record touched")
         print("  wrote (dry):", RUN_DIR / "prompts" / f"{args.chunk}{dry_suffix}.txt")
@@ -433,8 +470,13 @@ def main():
     up_sheets = [F.upload(T.sheet_path(n)) for n in subjects]
     up_plates = [F.upload(plate)] if plate else []
     g = build_audio_only_graph(row, up_sheets, up_plates, audio_name)
+    g, n_exp = apply_experiment_overrides(g, args)
+    exp_tag = "_exp" if n_exp else ""
+    if n_exp:
+        print(f"  EXPERIMENT: {n_exp} node(s) overridden — lora={args.lora_name or '(unchanged)'} "
+              f"steps={args.steps or '(unchanged)'}", flush=True)
     g, tag = finalize_graph(g, args.chunk, args.take, text, args.seed)
-    (RUN_DIR / "graphs" / f"{tag}.json").write_text(json.dumps(g, indent=2))
+    (RUN_DIR / "graphs" / f"{tag}{exp_tag}.json").write_text(json.dumps(g, indent=2))
     try:
         F.api("/prompt", {"prompt": g}, timeout=90)
         print(f"QUEUED {tag} ({len(up_sheets)} sheets + {len(up_plates)} plate, "

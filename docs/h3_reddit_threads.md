@@ -232,6 +232,119 @@ Last full re-review: 2026-10-31 → 2026-11-04 (`docs/h3_reddit_research_2026-11
 
 ---
 
+## [READ] "Generate with H3 Image, decode with Flux.2 VAE (Steppe-H3-to-Flux.2)" (1y9o6m9)
+- https://www.reddit.com/r/StableDiffusion/comments/1y9o6m9/generate_with_h3_image_decode_with_flux2_vae/
+- Digest: `docs/h3-community-notes-2026-11-28.md` §5 (batch2 §3 carries the VAE critique)
+- Takeaway: latent-to-latent translator — H3-Image 24ch/16x latents -> learned 3x3 projection ->
+  fine-tuned Steppe-Flux.2 residuals -> Flux.2 latents, so H3 Image decodes through the best VAE
+  instead of its own. Best patch_fid of all H3 VAEs+finetunes; latency slightly above native; NO clean
+  winner on FID/PSNR/chroma. Nodes: search "steppe" in manager, v1.2.0, weights auto-download.
+  Matters because H3 Image now carries our stills/sheets, which are refs for everything else.
+
+## [READ] "Some tips for longer video chains in h3" (1y9f9hy)
+- https://www.reddit.com/r/StableDiffusion/comments/1y9f9hy/some_tips_for_longer_video_chains_in_h3/
+- Digest: `docs/h3-community-notes-2026-11-28.md` §1
+- Takeaway: the author's own recipe for 7 continuous minutes is "standard h3 + **5 frame overlap** +
+  **color matching**" — and in ComfyUI that matching is the NATIVE **Transfer Color** node. We pin
+  5/22/39/56-frame windows already but never transfer colour between links. Identity drift over a long
+  run is unsolved by everyone there; the 5-frame overlap GHOSTS on an over-the-shoulder-to-wide cut.
+
+## [READ] "PromptMaxxing MiniMax H3 — official guide or cargo cult shit?" (1y9gmra)
+- https://www.reddit.com/r/comfyui/comments/1y9gmra/promptmaxxing_minimax_h3_do_you_use_the_official/
+- Digest: `docs/h3-community-notes-2026-11-28.md` §2
+- Takeaway: community consensus CONTRADICTS our editor's dense tagging — labels live in the definitions
+  block, then `<Subject N>` only where ambiguous, and only people/characters plus the speaker get a tag:
+  "tagging every noun reads badly and in my tests it didn't help". Our editor took S05-c01 from 5 to 20
+  mentions. Recorded as an OPEN measurable question; editor rule 3 and tools/prompt_check were changed
+  so the mechanical pass stops guessing a multi-subject binding (commit a36768c).
+
+## [READ] "Has anyone else tried out H3 refpacks yet?" (1y8nquy)
+- https://www.reddit.com/r/comfyui/comments/1y8nquy/has_anyone_else_tried_out_h3_refpacks_yet/
+- Digest: `docs/h3-community-notes-2026-11-28.md` §3
+- Takeaway: RefPacks/RefCap cache ENCODED references, and a measured comparison found
+  Native/RefPacks/RefCap produced byte-identical images at 640x960 and 1280x1920 — so the saving is
+  free where input limits are not in play. We re-encode sheets AND plates for all 494 chunks, and a
+  3-sheet chunk costs minutes. Candidate throughput win.
+
+## [READ] "Minimax H3 Image Pose Transfer Lora" (1y50mmr)
+- https://www.reddit.com/r/StableDiffusion/comments/1y50mmr/minimax_h3_image_pose_transfer_lora/
+- Digest: `docs/h3-community-notes-2026-11-28.md` §4
+- Takeaway: `supermansundies/Minimax-H3-Image-Pose-Transfer-Lora`, trained with Fizgig, workflow in the
+  HF repo. Useful now H3 Image carries stills and character sheets: one identity, controlled angles.
+
+## [READ] "what's the best unhinged, uncensored finetune for h3?" (1y8ju0u)
+- https://www.reddit.com/r/StableDiffusion/comments/1y8ju0u/whats_the_best_unhinged_uncensored_finetune_for_h3/
+- Digest: `docs/h3-community-notes-2026-11-28.md` §5
+- Takeaway: the thread converges on TenStrip/10Eros-Max — WHICH WE ALREADY RUN (the 5090 carries
+  h3/10Eros_Max_* beta4/5/6/7 int8). "1.0 is way different, needs a special workflow"; the betas are the
+  safe line. `LokkenJP/TenEros_Max_optimized_learned` is an int8 build if we ever want it smaller.
+
+## [READ] "H3-Motion-Context v0.8 is live. This is the biggest update so far." (1y7x3a3)
+- https://www.reddit.com/r/StableDiffusion/comments/1y7x3a3/h3motioncontext_v08_is_live_this_is_the_biggest/
+- Digest: `docs/h3-community-notes-2026-11-28-batch2.md` §2
+- Takeaway: "make your chain at a resolution your card can handle, then upscale with SEAMLESS joins."
+  Chain Upscale locks the PREVIOUS clip's finished upscale into the next clip's head so detail carries
+  across the cut and joins stop reopening; decodes straight to disk so a 4x clip need not fit in RAM;
+  resumable; player with markers at every join. Needs ComfyUI-Image-Oasis + Comfyui-MMH3-UltimateUpscale.
+  WE RUN THIS PACK (an older version) — updating it is the action.
+
+## [READ] "H3-VAE-MT, a new Minimax H3 VAE" (1y4xndx)
+- https://www.reddit.com/r/StableDiffusion/comments/1y4xndx/h3vaemt_a_new_minimax_h3_vae/
+- Digest: `docs/h3-community-notes-2026-11-28-batch2.md` §3
+- Takeaway: decoder-side fine-tune for reconstruction stability across 5-10 encode/decode rounds
+  (encoders frozen). SKIP FOR US: its own announcement says it cannot help motion-context chains
+  (latents pass through without encode/decode), and a tester concluded native is better. It does explain
+  why H3 Image detail suffers — the H3 VAE is video-derived with heavy compression.
+
+## [READ] "H3 Ref2V with 3 subjects swapped at once — how are you keeping the refs from leaking?" (1y4aqaz)
+- https://www.reddit.com/r/comfyui/comments/1y4aqaz/h3_reference_to_video_with_3_subjects_swapped_at/
+- Digest: `docs/h3-community-notes-2026-11-28-batch2.md` §1  <- OUR EXACT SETUP
+- Takeaway: 3 refs on one 5090, ref2va int8_convrot. Their 4-step + **turbo LoRA** run leaked ("human
+  hands showed through"); 20 steps held. "Turbo LoRAs always blur the boundary attention and let
+  original hands bleed back in." Recommended middle: **8-step acceleration LoRA at 8 steps** — ~440s vs
+  ~990s at 20 steps AND cleaner. Writing the **arrival timeline into the prompt** mattered. The ref
+  VIDEO gets its own canvas (768 short edge, 768x1344 cap) regardless of the MP setting. VRAM ~31.8GB
+  at 0.4MP with 3 refs.
+- TEST RUN (2026-11-28, FNI): S03-c01 take 04 vs take 03, SAME seed 3489823577, only LoRA+steps changed
+  — `MiniMax-H3-Ref2VA-Acc-8Step` at 8 steps vs our `ref2v_turbo_4step_v0.1` at 4. The builder gained
+  `--lora-name`/`--steps` so a pass can change exactly one thing. Verdict: see the tests ledger row.
+
+## [READ] "How First Frame Last Frame H3 work in practice?" (1y0qhon)
+- https://www.reddit.com/r/StableDiffusion/comments/1y0qhon/how_first_frame_last_frame_h3_work_in_practice/
+- Digest: `docs/h3-community-notes-2026-11-28-batch2.md` §6
+- Takeaway: FL2V is cleaner because the BASE model outputs cleaner video than the reference model, and
+  hybrid finetunes close that gap; FL2V gives better appearance CONTROL (refs "are only a guide and the
+  model can and will drift"). One image is legal in FL2VA but degrades after ~45s (we cap at 15s).
+  I2VA = first frame, L2VA = last, FL2VA = both (guide we already hold).
+
+## [READ] "MiniMax H3 Image without the crunchy hair and skin: A/B tests and stock-node workflows" (1y3mbd6)
+- https://www.reddit.com/r/comfyui/comments/1y3mbd6/minimax_h3_image_without_the_crunchy_hair_and/
+- Digest: `docs/h3-community-notes-2026-11-28-batch2.md` §4
+- Takeaway: the OFFICIAL template (euler/simple/6 steps) is not the fix and 6 steps is correct for the
+  model; swapping euler for dpmpp_2m or res_multistep "broke the picture completely". Tested path:
+  LCM + simple, sample at much higher resolution then downscale, and the author's pick = euler for 1
+  step with a blank image then LCM for 5. Too much blank goes plasticky. Tables + stock-node JSONs at
+  pixlstash.dev/minimax-h3-image.html. Our sheets are the refs everything else is built from.
+
+## [READ] "H3 Image is a no-brainer for me nowadays, let me explain why" (1y3tdzk)
+- https://www.reddit.com/r/StableDiffusion/comments/1y3tdzk/h3_image_is_a_nobrainer_for_me_nowadays_let_me/
+- Digest: `docs/h3-community-notes-2026-11-28-batch2.md` §3
+- Takeaway: H3 Image works out of the box at very high res and has real editing (vs Krea2's bolted-on
+  editing and Moss's LoRA-based). The counter-argument is the useful part: "the H3 VAE is based on the
+  requirements of a video model where compression needs to be very high, leading to less detail".
+  Practical: generate at 16MP then downscale to 8 (4K) — 8/10/12/16MP cost nearly the same.
+
+## [READ] "krea2-prompting skill with huge references library" (1y2ncnz + 1y2n7g7)
+- https://www.reddit.com/r/StableDiffusion/comments/1y2ncnz/krea2prompting_skill_with_huge_references_library/
+- https://www.reddit.com/r/comfyui/comments/1y2n7g7/krea2prompting_skill_with_huge_references_library/
+- Digest: `docs/h3-community-notes-2026-11-28-batch2.md` §5
+- Takeaway: `github.com/rakshazi/krea2-prompting` — a published agent SKILL for Krea 2 Turbo (our sheet
+  model): routed references (photoreal, krea2-core, reference-images incl. the 0.25 layout split,
+  inpainting, poses with an 11-field schema), "six checks every prompt gets", a table of tested traps.
+  A reviewer singled out the ROUTING TABLE as what makes it usable by an agent, versus one big file that
+  blends contradictory advice. Its prop-vs-body separation mirrors our "hands empty and hold nothing"
+  lesson. Worth mining for sheets/plates.
+
 ## [TODO] Unread leads (named in digests, never pulled — status `todo` in the catalog)
 
 - `1w43syg` H3 ref2va neural-3D latent upscaling + gentle refinement workflow.
