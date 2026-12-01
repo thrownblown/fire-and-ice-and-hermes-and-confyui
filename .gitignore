@@ -112,3 +112,6 @@ docs/rig-addresses.local.md
 
 # Assembly intermediates (segments + concat lists); the stitched cuts themselves are ignored above.
 fullrun/stitched/_segments/
+
+# raw third-party thread dumps (kept on disk for provenance, not tracked)
+runs/reddit/*.json
