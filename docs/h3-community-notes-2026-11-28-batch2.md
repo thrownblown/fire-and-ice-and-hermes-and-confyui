@@ -101,10 +101,47 @@ without a per-shot IDENTITY. Shot 01208 still shows 2 (and the second figure is 
 the count is right in 2 of 3 and the casting remains unverified. A clean count result confirms the
 editor fixes the **count**, not that the right character appears per shot.
 
-**Next, in order:** (1) run `--edit` on a handful more of the 45 cast-vs-claim chunks to confirm this
-generalises; (2) the next full pass MUST render edited prompts — the whole take-3 fleet was queued from
-raw writer text, which is the single largest known quality gap in the corpus; (3) the per-shot identity
-gap needs a ledger field before it can be measured at all.
+**Run 4 — the editor across six chunks of the cast-vs-claim class. 3 wins, 3 ties, 0 losses.**
+
+take 06 = take 03 + `--edit`, nothing else (same seed, same turbo/4-step LoRA, same sheets/plate/audio).
+
+| chunk | take 03 raw writer | take 06 edited | outcome |
+|---|---|---|---|
+| S02-c01 | 0 ok / 3 mismatch | 0 ok / 3 mismatch | tie |
+| S03-c01 | 1 ok / 2 mismatch | **3 ok / 0** | editor wins |
+| S05-c01 | 0 ok / 2 mismatch | **1 ok / 1** | editor wins |
+| S06-c07 | 1 ok / 2 mismatch | 1 ok / 2 mismatch | tie |
+| S07-c01 | 0 ok / 3 mismatch | **2 ok / 1** | editor wins |
+| S09-c04 | 3 ok / 0 mismatch | 3 ok / 0 mismatch | tie |
+
+**Zero losses** — unlike the LoRA swap, which lost a chunk. Against S25-c10's 5→1 it is the strongest
+lever we have measured, and it never made anything worse on this sample. The dense-tagging worry from
+the community thread is also answered here: the editor raised subject mentions in all six (×2→×5–12)
+and nothing regressed, so density alone is not harmful on this evidence.
+
+**The residual failures changed shape, which is the useful part.** After the editor, 5 of the 7
+remaining bad shots are the SAME kind: `claims 0, shows 1` — one lone figure in a shot the ledger says
+holds nobody. Not crowds; a single extra body in an empty shot. That is a much more specific target
+than "extra people".
+
+**Fleet profile (the 697 take-3 mismatch rows), for scale:**
+
+| shape | rows | share |
+|---|---|---|
+| overshoot (shows more than claimed) | 352 | 51% |
+| **undershoot (shows FEWER than claimed)** | 238 | 34% |
+| claims 0, shows 1 | 64 | 9% |
+| claims 0, shows 2+ | 43 | 6% |
+
+Two conclusions fall out. First, the corpus is not uniformly "too many people" — a third of mismatches
+are the model rendering FEWER than claimed, which no amount of crowd-suppression addresses. Second,
+`people_count` is a VLM's reading of the SOURCE 1983 frames, which are full of crowds, extras and
+background figures the remake may not want at all: part of both the over- and under-shoot is the ledger
+disagreeing with the intent, not the render failing. That distinction needs deciding before the counts
+are treated as a pass/fail gate.
+
+54 chunks carry at least one `claims 0, shows 1` shot (G01-c04, G01-c14, G02-c02, G03-c03…), which makes
+it the most tractable next target.
 
 ## 2. Motion-Context v0.8 — a pack we already run, upgraded for our exact problem
 
