@@ -345,6 +345,87 @@ Last full re-review: 2026-10-31 → 2026-11-04 (`docs/h3_reddit_research_2026-11
   blends contradictory advice. Its prop-vs-body separation mirrors our "hands empty and hold nothing"
   lesson. Worth mining for sheets/plates.
 
+## [READ] "Minimax H3-videos keep adding nonsense voices and music, how to avoid?" (1xyiigi)
+- https://www.reddit.com/r/StableDiffusion/comments/1xyiigi/ (Alex's link was a comment in this thread)
+- Digest: `docs/h3-community-notes-2026-11-28-batch3.md` §1
+- Takeaway: INDEPENDENT CONFIRMATION of our measured "prohibitions do nothing" result, from a different
+  angle: "pink elephant syndrome — you have to phrase in the positive, not the negative: instead of
+  *the subject doesn't talk* say *the subject remains silent*", and "minimax doesn't respond well to
+  *no voices*, prompt the scene like *Soundscape: birds tweeting in the silence* so it has a positive
+  direction". Also: give the subject an ACTION instead of nothing ("doing normal rhythmic continuous
+  breathing"), quote dialogue with no leading/trailing spaces, `non_diegetic_music: N/A`, disconnect the
+  audio VAE — and the hard lever, a node that LOCKS the audio latent:
+  `github.com/badgids/ComfyUI-H3-ExactAudioLock`. Relevant to us because our films reuse the ORIGINAL
+  film audio; anything that pins it harder is worth a look.
+
+## [READ] "Has anyone tried the Krea2TextEncoder for reference-based gens?" (1xyixro)
+- https://www.reddit.com/r/StableDiffusion/comments/1xyixro/has_anyone_tried_the_krea2textencoder_for/
+- Digest: `docs/h3-community-notes-2026-11-28-batch3.md` §2
+- Takeaway: ComfyUI-Krea2TextEncoder with Krea 2 Turbo extracts the vision/text embeddings into
+  conditioning UP FRONT, so the reference costs zero sampling overhead and prompts need far less
+  wrestling. Limits from the thread: it takes EVERYTHING from the reference rather than a chosen
+  element; one workaround is to use the ref for only a few steps, another is two prompt enhancers
+  (one reads the image and writes a prompt, which feeds a second) for variations from a fixed ref.
+  Relevant: Krea2 is our sheet/plate model.
+
+## [READ] "H3 image is pretty good at converting anime images to lifelike photos" (1xyheta)
+- https://www.reddit.com/r/StableDiffusion/comments/1xyheta/h3_image_is_pretty_good_at_converting_anime/
+- Digest: `docs/h3-community-notes-2026-11-28-batch3.md` §3
+- Takeaway: **cel-anime -> lifelike photo**, rendered at 16MP and downscaled to 4MP with LCM/simple at
+  6 steps; "it stayed quite close… you can simply prompt for any changes too". This is the restyle
+  direction our pipeline needs (the technicolor/live-action look out of 1983 cel frames) demonstrated
+  with the same recipe as the crunchy-hair fix. HIGHEST-LEVERAGE item in this batch.
+
+## [READ] "MiniMax H3 Image - Morrigan" (1xy8p5i)
+- https://www.reddit.com/r/StableDiffusion/comments/1xy8p5i/minimax_h3_image_morrigan/
+- Digest: `docs/h3-community-notes-2026-11-28-batch3.md` §4
+- Takeaway: game-art -> realistic with ONE reference, "doesn't even have to be 16MP, 8 is enough".
+  Author: "it's not about the workflow; it's basic with one reference. You need to tell the model what's
+  required of it and describe the style and scene… the developers have released a prompt system for an
+  LLM to convert the request into the correct prompt" -> github.com/MiniMax-AI (official LLM prompt
+  conversion). Another data point for one-ref restyle plus an official prompt-conversion system.
+
+## [READ] "I'm in love with MiniMax H3 — a little Emotion Study" (1xxv9qc)
+- https://www.reddit.com/r/StableDiffusion/comments/1xxv9qc/im_in_love_with_minimax_h3_a_little_emotion_study/
+- Digest: `docs/h3-community-notes-2026-11-28-batch3.md` §5
+- Takeaway: many takes of the same character across a wide emotional range, generated for the author's
+  film projects — i.e. the "AI acting" use we lean on for performance beats. No technique; the useful
+  part is that a large take count per beat is normal practice, not overkill.
+
+## [READ] "Making consistent character creation easier" (1xxv2au)
+- https://www.reddit.com/r/StableDiffusion/comments/1xxv2au/making_consistent_character_creation_easier/
+- Digest: `docs/h3-community-notes-2026-11-28-batch3.md` §6
+- Takeaway: PixlStash 2.0 (same author as the crunchy-hair A/B tests) — character-sheet generation,
+  dataset selection and LoRA training in one package, sitting on an image database that already
+  computes **facial-likeness pairs across the library**, so clustering a consistent LoRA dataset comes
+  practically free. Relevant to roster consistency and to per-character LoRAs later.
+
+## [READ] "Combining LTX audio nodes with Minimax H3" (1xxjvdk)
+- https://www.reddit.com/r/StableDiffusion/comments/1xxjvdk/combining_ltx_audio_nodes_with_minimax_h3/
+- Digest: `docs/h3-community-notes-2026-11-28-batch3.md` §7
+- Takeaway: "MM H3 is not very good at lip-syncing, but you can use LTX nodes to bundle the audio into
+  the latent before it generates the video — the result is as good as LTX with lip-sync and you get the
+  H3 quality." Supplying an audio file plus a person reference auto-lip-syncs with no prompt at all.
+  Workflow included. Directly relevant: our film is dialogue over the ORIGINAL audio, so lip-sync is a
+  first-class requirement, not a nicety. Counterpoint in-thread: prompt the dialogue properly (whisper +
+  replace-text node) and it is fine.
+
+## [READ] "Minimax Image (Edit) - My Early Thoughts" (1xx8as5)
+- https://www.reddit.com/r/StableDiffusion/comments/1xx8as5/minimax_image_edit_my_early_thoughts/
+- Digest: `docs/h3-community-notes-2026-11-28-batch3.md` §8
+- Takeaway: the GitHub repo (github.com/MiniMax-AI/MiniMax-H3-Image) carries many worked examples with
+  the prompts used for reference images — worth reading as documentation rather than a thread. Concrete
+  tricks: **label the items inside a reference image** (an unnamed text label in the ref was being
+  drawn as lineart; labelling it stopped that), and the model copies the reference's POSE — changing the
+  empty latent's aspect ratio away from the reference's breaks that behaviour (a workaround, not a fix).
+
+## [READ] "H3 Image - Model Preview Override vae from KJ" (1xxflum)
+- https://www.reddit.com/r/StableDiffusion/comments/1xxflum/h3_image_model_preview_override_vae_from_kj/
+- Digest: `docs/h3-community-notes-2026-11-28-batch3.md` §9
+- Takeaway: Kijai released a `vae_approx` preview VAE for H3 Image (Model Preview Override) —
+  Kijai/MiniMax-H3-experimental discussions/68. Cosmetic/speed only: it makes in-progress previews
+  cheap, it does not change the final decode.
+
 ## [TODO] Unread leads (named in digests, never pulled — status `todo` in the catalog)
 
 - `1w43syg` H3 ref2va neural-3D latent upscaling + gentle refinement workflow.
