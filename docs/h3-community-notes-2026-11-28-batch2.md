@@ -30,6 +30,33 @@ This is our exact configuration: **three references at once, ref2va int8_convrot
 attributes to the turbo path. The 8-step acc LoRA is a concrete, cheap A/B on a 3-sheet chunk
 (S03-c01), and it is the single highest-value change on this page.
 
+### RESULT — measured 2026-11-28, and the bleed is gone
+
+S03-c01, same chunk, **same seed 3489823577**, sheets/plate/audio/prompt identical. Only the LoRA and
+step count changed (`MiniMax-H3-Ref2VA-Acc-8Step` at 8 steps vs `ref2v_turbo_4step_v0.1` at 4).
+Sampler and scheduler deliberately left alone (`res_multistep`/simple) — the thread pairs its LoRA with
+euler + shift 12:3, which is the NEXT test if it were needed.
+
+| arm | shot 00067 | shot 00068 | shot 00069 | result |
+|---|---|---|---|---|
+| turbo 4-step (take 03) | claims 1, shows **2** [5/5] | claims 1, shows **2** [5/5] | claims 1, shows 1 [5/5] | 2 of 3 bleed |
+| acc 8-step (take 04) | claims 1, shows **1** [5/5] | claims 1, shows **1** [5/5] | claims 1, shows 1 [5/5] | **3/3 OK** |
+
+Confirmed by eye as well as by the reader — side-by-side montage at `runs/experiments/ab_S03-c01.jpg`,
+row 1 and row 2 each drop from two figures to one. Verdict row: `runs/experiments/vlm_ab.jsonl`.
+
+**What this does and does not prove.** It proves the turbo path was bleeding the second subject into
+one-person shots, and that the 8-step acceleration LoRA stops it at the same seed on a genuine
+three-reference chunk. It does NOT prove the right speaker is in frame: the ledger records the per-shot
+COUNT (1/1/1), the chunk's cast (Juliana, Nekron, envoys) and its speakers (JULIANA, NEKRON) but no
+per-shot identity — so identity assignment remains unverified and would need per-shot cast data. Also
+n=1 chunk, and 8 steps costs real time: the take-04 render ran for tens of minutes where the 4-step arm
+took a few.
+
+**Next:** repeat on 2–3 more multi-subject chunks (S03-c04, S11-c12, S25-c10 carry 2 sheets) to confirm
+it holds beyond one scene, and record the render duration per arm so the cost is a number rather than an
+impression.
+
 ## 2. Motion-Context v0.8 — a pack we already run, upgraded for our exact problem
 
 `r/StableDiffusion/1y7x3a3`

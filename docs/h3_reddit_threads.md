@@ -307,7 +307,15 @@ Last full re-review: 2026-10-31 → 2026-11-04 (`docs/h3_reddit_research_2026-11
   at 0.4MP with 3 refs.
 - TEST RUN (2026-11-28, FNI): S03-c01 take 04 vs take 03, SAME seed 3489823577, only LoRA+steps changed
   — `MiniMax-H3-Ref2VA-Acc-8Step` at 8 steps vs our `ref2v_turbo_4step_v0.1` at 4. The builder gained
-  `--lora-name`/`--steps` so a pass can change exactly one thing. Verdict: see the tests ledger row.
+  `--lora-name`/`--steps` so a pass can change exactly one thing.
+- **VERDICT: the turbo path was the bleed.** Baseline (turbo 4-step) showed 2 people where the prompt
+  claims 1, in 2 of 3 shots, all at 5/5 agreement. Experiment (acc 8-step, same seed) showed exactly 1
+  person in all 3 shots — 3/3 OK — with the montage at `runs/experiments/ab_S03-c01.jpg` confirming it
+  by eye. Row 1 and row 2 each drop from two figures to one. Caveats: n=1 chunk; per-shot IDENTITY is
+  still unverified because the ledger records only the per-shot COUNT plus the chunk's cast/speakers;
+  and 8 steps costs real time (tens of minutes vs a few). Next: the same test on 2-3 more multi-subject
+  chunks (S03-c04, S11-c12, S25-c10) with durations recorded. Verdict row:
+  `runs/experiments/vlm_ab.jsonl`.
 
 ## [READ] "How First Frame Last Frame H3 work in practice?" (1y0qhon)
 - https://www.reddit.com/r/StableDiffusion/comments/1y0qhon/how_first_frame_last_frame_h3_work_in_practice/

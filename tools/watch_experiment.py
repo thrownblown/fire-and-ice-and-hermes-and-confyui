@@ -57,19 +57,21 @@ def pull(fn: str, dest: Path) -> Path | None:
 
 
 def measure(clip: Path, chunk: str, take: int) -> dict:
+    """Run the multi-sample cast check and count ONLY the rows this run appended.
+
+    First version counted every row in the ledger for that chunk+take, so a re-run reported the
+    historical runs too (a clean 3-shot pass read as '3 ok / 6 mismatch' because an earlier baseline
+    run was still in the file). Snapshot the length first.
+    """
+    led = ROOT / "runs" / "vlm_cast_check.jsonl"
+    before = len(led.read_text(encoding="utf-8").splitlines()) if led.exists() else 0
     cmd = [sys.executable, str(ROOT / "tools" / "vlm_cast_check.py"),
            "--clip", str(clip), "--chunk", chunk, "--take", str(take)]
     r = subprocess.run(cmd, capture_output=True, text=True, timeout=3600)
     print(r.stdout[-1500:] if r.stdout else r.stderr[-600:])
-    # read back this run's rows
-    led = ROOT / "runs" / "vlm_cast_check.jsonl"
-    rows = []
-    for line in led.read_text(encoding="utf-8").splitlines():
-        if not line.strip():
-            continue
-        d = json.loads(line)
-        if d.get("chunk") == chunk and str(d.get("take")) == str(take):
-            rows.append(d)
+    lines = led.read_text(encoding="utf-8").splitlines() if led.exists() else []
+    rows = [json.loads(l) for l in lines[before:] if l.strip()]
+    rows = [d for d in rows if d.get("chunk") == chunk]
     ok = sum(1 for d in rows if d["verdict"] == "OK")
     bad = sum(1 for d in rows if d["verdict"] == "MISMATCH")
     unst = sum(1 for d in rows if d["verdict"] == "UNSTABLE")
