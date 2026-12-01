@@ -80,11 +80,31 @@ nothing). `tools/vlm_cast_check.py` now probes the clip duration and clamps samp
 says so when it does. Note the residual weakness: for those chunks the sample lands at the clip's tail
 rather than the shot's midpoint, so their verdicts are valid but weaker.
 
-**Next, in order:** (1) S25-c10's real defect — a 4-character cast declared in a 1-person-per-shot
-chunk — which is a LEDGER/prompt problem, not a rendering one; (2) re-measure the 24 clamped chunks so
-the take-3 corpus has no silent holes; (3) if the LoRA is pursued at all, test the thread's full pairing
-(euler + shift 12:3) rather than the LoRA alone, since the sampling settings were the one variable we
-deliberately held fixed.
+**Run 3 — the EDITOR stage, which is the biggest lever found so far.**
+
+S25-c10 again, same LoRA, same 8 steps, **same seed 651565165** as take 04 — the only change is `--edit`
+(the composed prompt goes through the editor before queueing). This is the first take in the project
+that renders an edited prompt.
+
+| arm | shot 01208 | shot 01209 | shot 01210 | result |
+|---|---|---|---|---|
+| take 04 raw writer | shows **5** | shows **5** | shows **5** | 0 ok / 3 mismatch |
+| take 05 edited | shows **2** | shows **1** | shows **1** | **2 ok / 1 mismatch** |
+
+What the editor changed, and why it is the right lever: it removed the unbound plural (`"the figures"`
+×2 → ×0) and made **each shot declare a single subject in frame** (`[Shot 1] <Subject 1> is in frame…`),
+which is exactly what the 1-person-per-shot claim needed. No LoRA swap moved this chunk at all — both
+arms rendered five — so the party was a prompt defect, not a sampling one.
+
+Caveat: the editor picked `<Subject 1>` for all three shots, and the ledger records a per-shot COUNT
+without a per-shot IDENTITY. Shot 01208 still shows 2 (and the second figure is reported "unclear"), so
+the count is right in 2 of 3 and the casting remains unverified. A clean count result confirms the
+editor fixes the **count**, not that the right character appears per shot.
+
+**Next, in order:** (1) run `--edit` on a handful more of the 45 cast-vs-claim chunks to confirm this
+generalises; (2) the next full pass MUST render edited prompts — the whole take-3 fleet was queued from
+raw writer text, which is the single largest known quality gap in the corpus; (3) the per-shot identity
+gap needs a ledger field before it can be measured at all.
 
 ## 2. Motion-Context v0.8 — a pack we already run, upgraded for our exact problem
 

@@ -83,6 +83,8 @@ def main() -> int:
     ap.add_argument("--chunk", required=True)
     ap.add_argument("--take", type=int, required=True)
     ap.add_argument("--baseline", default="", help="already-rendered clip of the OTHER arm")
+    ap.add_argument("--baseline-take", type=int, default=3,
+                    help="take number the baseline clip belongs to (the checker keys its ledger row on it)")
     ap.add_argument("--max-wait", type=float, default=2400)
     args = ap.parse_args()
 
@@ -109,7 +111,7 @@ def main() -> int:
     base = None
     if args.baseline and Path(args.baseline).exists():
         print("\n--- baseline arm ---")
-        base = measure(Path(args.baseline), args.chunk, 3)
+        base = measure(Path(args.baseline), args.chunk, args.baseline_take)
 
     row = {"chunk": args.chunk, "experiment_take": args.take, "file": fn,
            "exp": {"ok": exp["ok"], "mismatch": exp["mismatch"], "unstable": exp["unstable"],
@@ -124,8 +126,10 @@ def main() -> int:
 
     print("\n=== VERDICT, %s ===" % args.chunk)
     if base:
-        print("  baseline (turbo 4-step): %d ok / %d mismatch / %d unstable" % (base["ok"], base["mismatch"], base["unstable"]))
-    print("  experiment (acc 8-step): %d ok / %d mismatch / %d unstable" % (exp["ok"], exp["mismatch"], exp["unstable"]))
+        print("  baseline (take %02d): %d ok / %d mismatch / %d unstable"
+              % (args.baseline_take, base["ok"], base["mismatch"], base["unstable"]))
+    print("  experiment (take %02d): %d ok / %d mismatch / %d unstable"
+          % (args.take, exp["ok"], exp["mismatch"], exp["unstable"]))
     print("  ledger row -> %s" % LEDGER)
     return 0
 
