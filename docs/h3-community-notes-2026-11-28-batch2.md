@@ -1,0 +1,128 @@
+# H3 community notes — batch 2 (2026-11-28)
+
+Eight more threads. Verdict first, then the evidence. Ordered by what it costs us to ignore.
+
+## 1. Our 4-step turbo LoRA is a prime suspect for the cast bleed
+
+`r/comfyui/1y4aqaz` — "H3 Ref2V with 3 subjects swapped at once, how are you keeping the refs from leaking?"
+
+This is our exact configuration: **three references at once, ref2va int8_convrot, one 5090.** Their runs:
+
+| run | MP | steps | total | result |
+|---|---|---|---|---|
+| R1 | 0.40 | 4 + turbo LoRA | 7:26 | **bad — human hands showed through** |
+| R2 | 0.60 | 20 | 43:18 | held up, no human parts left |
+
+- `Nepleron_lab`: "**turbo LoRAs always blur the boundary attention and let original hands bleed back in**."
+- `purelawan`: the 4-step setup leaks source texture; what worked was the **8-step acceleration LoRA
+  (`H3_Ref2VA_Acc_8step`) at 8 steps, shift 12:3, euler** — clean subject, ~440 s for 768×1344 on a
+  5090 versus ~990 s at 20 steps. Cheaper AND cleaner.
+- Writing the **arrival timeline into the prompt** mattered: "the other 2 walk in around 1.2–2.3 s …
+  in R2 they walk in on time."
+- Overlapping subjects held in R2; but "over a 260-frame clip the attention still slowly mixes
+  similar-looking subjects".
+- The **reference video gets its own canvas** (768 short edge, capped at 768×1344) regardless of the
+  MP setting — the node does not scale it with your resolution choice.
+- VRAM: **~31.8 GB at 0.4 MP** with 3 refs + ref video. Our 5090 sits at 0.5 GB free.
+
+**We run `minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16` at 4 steps.** Every symptom we have measured
+— extra people in shots the ledger says hold one, cast bleeding between subjects — is what this thread
+attributes to the turbo path. The 8-step acc LoRA is a concrete, cheap A/B on a 3-sheet chunk
+(S03-c01), and it is the single highest-value change on this page.
+
+## 2. Motion-Context v0.8 — a pack we already run, upgraded for our exact problem
+
+`r/StableDiffusion/1y7x3a3`
+
+"Make your chain at a resolution your card can handle, then upscale the whole thing with **seamless
+joins**." The headline feature is **Chain Upscale**: each clip is refined with **the previous clip's
+finished upscale locked into its head**, so detail carries across the cut instead of each upscale
+inventing its own detail and reopening the join.
+
+- upscale + refine + decode + encode in one node, one clip per run
+- **decodes straight to disk**, so a 4x clip never has to fit in RAM (what makes big upscales possible
+  on low VRAM)
+- resumable; a redone clip marks the next one stale
+- built-in player: markers at every join, frame stepping, join looping, slow motion
+- H.264/H.265/ProRes, GPU encode on NVIDIA with CPU fallback; movie joined by stream copy
+
+Needs two extra repos to run as-is: `NikoDemon80/ComfyUI-Image-Oasis` (viewer node) and
+`bbaudio-2025/Comfyui-MMH3-UltimateUpscale` (ported upscale code).
+
+**We already run this pack** (its nodes are on the 5090) but an older version. v0.8 is aimed directly at
+our problem — joins reopening, long chains, and upscaling without destroying continuity.
+
+## 3. H3-Image VAE: why it is weak, and what is NOT the fix
+
+`r/StableDiffusion/1y4xndx` (H3-VAE-MT) and `1y3tdzk` (H3 Image advocacy thread)
+
+- The root cause, from the advocacy thread: other image models "have much better VAEs tailored for
+  image generation whereas **the H3 VAE is based on the requirements of a video model where compression
+  needs to be very high**, leading to less detail and it shows."
+- H3-VAE-MT is a decoder-side fine-tune (encoders frozen, latent space preserved) to reduce
+  audio-visual degradation across 5–10 encode/decode rounds. **The author of the announcement notes it
+  would make no difference to long continuation videos, because motion-context chains use the latent
+  directly without encoding/decoding.** And a commenter who tested it concluded "native is better".
+- High-resolution trick from the advocacy thread: generate at 16 MP and downscale to 8 (4K), because
+  "generating at 8, 10, 12 or 16 MP doesn't make a huge difference on time or resources".
+
+**So: skip H3-VAE-MT.** Our chains are latent-level, where it cannot help, and its own thread rates it
+below native. The image-decode fix remains the Steppe→Flux.2 translator (previous notes).
+
+## 4. H3 Image "crunchy hair" — a tested fix we can apply to sheets today
+
+`r/comfyui/1y3mbd6` — A/B tested against stock nodes, for character-sheet generation specifically.
+
+- The **official ComfyUI template (euler, simple, 6 steps) is not the fix** — it produces the same
+  over-sharpened crunchy look, and "6 steps is correct for the model".
+- Swapping euler for `dpmpp_2m` or `res_multistep` **breaks the picture completely**.
+- What the community found: **LCM + simple**; sampling at drastically higher resolution then
+  downscaling; and an "empty image" pass to break the crunch — with the author's preferred combination
+  being **euler for 1 step with the blank, then LCM for the remaining 5** ("Euler 1 + LCM 5").
+- Counterpoint worth keeping: taken too far (blank on every step) it goes plasticky and artificial —
+  "better to have a sharper image and soften in post".
+- Full tables + stock-node workflow JSONs: `pixlstash.dev/minimax-h3-image.html`.
+
+**Our sheets and plates are the references everything else is built from**, so this is high leverage
+even though it is an image-model setting: one sheet regenerated both ways at a fixed seed is a
+watchable test.
+
+## 5. A published Krea2 prompting SKILL — closest sibling to our own skill
+
+`r/StableDiffusion/1y2ncnz` + `r/comfyui/1y2n7g7` → `github.com/rakshazi/krea2-prompting`
+
+Targets **Krea 2 Turbo** (our sheet/plate model). Structure: `SKILL.md` + routed references —
+`photoreal.md` (camera/lens/film/light/texture), `krea2-core.md` (poster text, speech bubbles, staged
+props, **character replacement, character consistency**, composition modules, **negative families**,
+resolution table, reference reverse-engineering), `reference-images.md` (**Picture N prompts, the 0.25
+layout split**, reference-sheet rules, failure table), `inpainting.md`, `poses.md` (**11-field pose
+schema**, staged props).
+
+Why it is worth mining rather than dismissing:
+- `purelawan` on its design: "the *table of tested traps that points at the right reference* is the part
+  that makes this actually useful for an agent. Most prompt skills dump everything into one file and the
+  model blends advice that contradicts itself. **Routing to inpainting.md only when there's an existing
+  picture is smart.**"
+- On props vs body: keep a clear distinction — either `hand_position` with an open palm plus the object
+  described in prose, or the object entirely separate. That is the same lesson we learned the hard way
+  ("her hands are empty and hold nothing").
+- It carries a **negative families** section — worth reading against our own finding that prohibitions
+  are ignored on H3, since Krea2 is a different model and may behave differently.
+
+## 6. FF-LF2V in practice — for the "audio + ff-lf2v + refs" mode
+
+`r/StableDiffusion/1y0qhon`
+
+- FL2V is reported as **better quality because the base model outputs cleaner video than the reference
+  model** — and "people fixed that issue with the hybrid model and other fine-tunes".
+- FL2V gives **better control over appearance**: "with a reference model and workflows your reference
+  photos are only a guide and the model can and will drift." That is the argument for anchoring frames
+  rather than trusting refs — the same conclusion our own continuity work reached.
+- You do not need a second model for the two images: MMH3 itself can generate them (ref→img workflow),
+  and **one** image is legal in FL2VA ("wing it") — but a single image "will start degrading after about
+  **45 seconds**".
+- `I2VA` = first frame, `L2VA` = last frame, `FL2VA` = both (official guide — we already hold it at
+  `docs/h3-official/VIDEO_PROMPT_WRITING_GUIDE_base_en.md`).
+
+**Consequence for us:** keep chunks well under 45 s (we already cap at 15 s), and treat FL2V's appeal as
+control, not fidelity — the hybrid finetunes are what close the fidelity gap.

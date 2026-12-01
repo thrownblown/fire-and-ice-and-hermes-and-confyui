@@ -40,10 +40,21 @@ older FL2VA shape. If the input is three-field, convert it.
    NOT fix it (measured: adding "the per-shot cast takes precedence" changed nothing, 3/4/3 people
    before and after). Resolve by DELETING the clause that loses, not by ranking them.
 
-3. **Bind every reference.** Pronouns and bare descriptions ("the figures", "the character", "the
-   man", "they") give the model nothing to bind to, so it invents referents. Use `<Subject N>`
-   for every mention, or the character's name once the definition establishes it. Never leave a
-   generic plural when the shot holds one person.
+3. **Bind every AMBIGUOUS reference — and only people carry tags.** The defect is a reference the
+   model can resolve to more than one occupant ("the figures", "the characters", "the man", "they"),
+   so it invents referents. The fix is to make the referent unambiguous, which is NOT always a tag:
+   - a **person or character** → `<Subject N>` (or their name once the definition block establishes it)
+   - a **prop, object or place** → a concrete noun phrase ("the granite altar", "the iron gate"), never
+     a `<Subject N>` tag
+   - a **generic plural standing in for one person** ("the figures" in a one-person shot) → the
+     specific subject, singular.
+
+   Tag sparsely. Community consensus (r/comfyui, 2026-11-28) is the opposite of tagging every noun:
+   the labels belong in the definitions block, and the description reads as prose that names a subject
+   only where it would otherwise be ambiguous — *"tagging every noun reads badly and in my tests it
+   didn't help."* Neither rule is ours to assume: the same prompt at a fixed seed is measurable, and
+   dense tagging (S05-c01 went 5 → 20 mentions under this editor) is the version to test against
+   sparse. What is NOT in question is leaving a bare plural that could mean several people.
 
 4. **Declare what each reference image IS.** A character sheet is one person shown from several
    angles; unsaid, the model reads its panels as several similar people and renders a crowd of

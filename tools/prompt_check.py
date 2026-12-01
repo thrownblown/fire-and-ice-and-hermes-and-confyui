@@ -217,6 +217,11 @@ def check_one(chunk: str, text: str, row: dict, motion: dict | None = None) -> t
         issues.append("F:subjects defined but the ledger has no stamped names — cannot verify on-screen")
 
     # --- unbound references --------------------------------------------------------------
+    # Mechanical repair only where the answer is not a guess. Binding "the figures" to <Subject 1>
+    # when the ledger holds SEVERAL subjects invents a claim about who is in frame — and the
+    # community's own advice (r/comfyui, 2026-11-28) is that tags are for ambiguity, not for every
+    # mention. So: one subject -> bind; several -> leave it and flag it for the editor, which has the
+    # blocking and can name the right ones.
     generic = re.findall(r"\bthe figures\b|\bthe characters\b(?!\s*\()", out, re.I)
     if generic:
         if len(subjects) == 1:
@@ -224,10 +229,9 @@ def check_one(chunk: str, text: str, row: dict, motion: dict | None = None) -> t
             out = re.sub(r"\bthe characters\b(?!\s*\()", "<Subject 1>", out, flags=re.I)
             issues.append("R:unbound references bound to <Subject 1> (%d)" % len(generic))
         elif subjects:
-            bound = "the characters (" + " and ".join("<Subject %d>" % i
-                                                      for i in range(1, len(subjects) + 1)) + ")"
-            out = re.sub(r"\bthe figures\b|\bthe characters\b(?!\s*\()", bound, out, flags=re.I)
-            issues.append("R:unbound references bound to the %d subjects (%d)" % (len(subjects), len(generic)))
+            issues.append("F:unbound plural reference with %d subjects — needs the blocking to say who "
+                          "is in frame (%d mention(s)); left to the editor rather than guessed"
+                          % (len(subjects), len(generic)))
         else:
             issues.append("F:unbound references and no subjects in the ledger")
 
