@@ -216,7 +216,8 @@ Hard rules:
       caveat carried with the table: `magnum-v4-72b` declares native 32,768 while the VRAM fitter
       serves it at 177,408 cells — do not use it for long context.
 - **Open WebUI** (mh370 only, added 2026-10-25): chat UI at `http://localhost:8080` (bound
-  0.0.0.0, so also `http://<MH370_TS_IP>:8080` over Tailscale), v0.12.4, `WEBUI_AUTH=true` —
+  0.0.0.0, so also `http://<MH370_TS_IP>:8080` over Tailscale), **v0.13.5 as of 2026-12-04** (was
+  v0.12.4), `WEBUI_AUTH=true` —
   the first account created there becomes admin. **Re-pointed 2026-11-01 and the re-point LANDED:**
   the launcher now sets `OPENAI_API_BASE_URL(S)=http://goldfishbowl:8888/v1`, `ENABLE_OPENAI_API=true`,
   `ENABLE_OLLAMA_API=false` with the key read from the Hermes `.env`, and the running instance
@@ -239,7 +240,32 @@ Hard rules:
   `C:\Users\<user>\open-webui\data`, launcher `...\start-openwebui.cmd`, log
   `...\logs\open-webui.log`, autostart via Startup-folder `Open WebUI.vbs` (a scheduled task
   was denied — needs elevation). Embeddings run on CPU: no 4090 conflict with ComfyUI/LM
-  Studio. Verify: `curl -4 -s http://127.0.0.1:8080/health` -> `{"status":true}`; with a
+  Studio.
+
+  **UPGRADE PROCEDURE (learned the hard way, 2026-12-04, 0.12.4 -> 0.13.5):** four traps, in order.
+  1. **Stop the service FIRST.** `uv tool upgrade` fails with `os error 32` ("process cannot access
+     the file") copying `open-webui.exe` while it runs, leaving the package upgraded but the
+     entrypoint stale. Stop with PowerShell, not `taskkill //PID` (MSYS mangles the `//`):
+     `Get-CimInstance Win32_Process -Filter "Name='python.exe'" | Where-Object { $_.CommandLine -like
+     '*open-webui*' } | Stop-Process -Force`
+  2. **Back up the DB first** — 0.13.x runs ~90 alembic migrations on first start, including
+     `reshape config to per key rows` (config becomes `key`/`value` columns, so any old query against
+     `config.data` breaks): `cp data/webui.db data/webui.db.bak-$(date +%Y%m%d)`.
+  3. **PIN THE PYTHON: `uv tool install open-webui --python 3.11 --force`.** A bare `--force` picks the
+     newest interpreter available, which is now **3.13** — and Open WebUI still needs `<3.13`, because
+     `pydub` imports `audioop`, removed in 3.13. The app installs cleanly and then dies at startup with
+     `ModuleNotFoundError: No module named 'audioop'`. Verify with `uv tool list --show-python`: it must
+     read `[CPython 3.11.x]`.
+  4. **Create `C:\tmp`.** 0.13.5 hardcodes a POSIX path — `open_webui/utils/machines/managed.py` does
+     `tempfile.mkdtemp(prefix='open-webui-', dir='/tmp')` — which on Windows resolves to `C:\tmp` and
+     raises `FileNotFoundError: ... '/tmp\\open-webui-...'` at import, so the server never binds. One
+     `mkdir C:\tmp` fixes it without patching site-packages (which the next upgrade discards).
+
+  Verified after the 0.13.5 upgrade: `/health` 200, `/api/version` 0.13.5, listening 0.0.0.0:8080,
+  tailnet `http://100.91.41.29:8080/health` 200, and the data survived — 1 user, 20 chats, and
+  `ui.default_models` still `qwen3.8-27b-reasoning-medium-q6`.
+
+  Verify: `curl -4 -s http://127.0.0.1:8080/health` -> `{"status":true}`; with a
   token, `GET /ollama/config` currently still returns the DEAD `:11434` URL and its model list is
   empty — that is expected until the re-point above lands, not a separate fault.
 - **Hermes dashboard (web admin UI)** (mh370): `hermes dashboard` on `127.0.0.1:9119`
