@@ -260,6 +260,17 @@ Hard rules:
      `tempfile.mkdtemp(prefix='open-webui-', dir='/tmp')` — which on Windows resolves to `C:\tmp` and
      raises `FileNotFoundError: ... '/tmp\\open-webui-...'` at import, so the server never binds. One
      `mkdir C:\tmp` fixes it without patching site-packages (which the next upgrade discards).
+  5. **RESTART IT THROUGH THE LAUNCHER, NEVER WITH A BARE `open-webui.exe serve`.** The launcher sets
+     `DATA_DIR=C:\Users\<user>\open-webui\data` (plus `WEBUI_SECRET_KEY`, the goldfishbowl endpoint and
+     key). Without `DATA_DIR`, 0.13.x silently creates a **fresh empty database inside the package**
+     (`...uv/tools/open-webui/Lib/site-packages/open_webui/data/webui.db`), so the UI comes up in
+     **onboarding mode asking you to create an administrator** — looking exactly like "we lost the DB"
+     while the real one sits untouched. It also loses the secret key, so existing sessions and the model
+     endpoint config go with it. `tools/start_openwebui.sh` reproduces the launcher's environment (values
+     read from the launcher and the Hermes `.env`, so there is still one copy of each secret) and
+     **refuses to start if `DATA_DIR` is empty**. Diagnostic: `GET /api/config` → `onboarding: true`
+     means you are on a fresh DB, not that data is gone; check `stat` on
+     `open-webui\data\webui.db` — if its mtime did not move when the app started, it is not being used.
 
   Verified after the 0.13.5 upgrade: `/health` 200, `/api/version` 0.13.5, listening 0.0.0.0:8080,
   tailnet `http://100.91.41.29:8080/health` 200, and the data survived — 1 user, 20 chats, and
