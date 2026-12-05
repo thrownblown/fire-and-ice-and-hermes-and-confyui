@@ -62,7 +62,22 @@ ALIASES = {
     "qwen3.8-27b-reasoning-medium-q6": "RVN-Q6_K-mtp",
     "qwen3.8-27b-reasoning-large-q8": "RVN-Q8_0-mtp",
     "qwen3-coder-next-xlarge": "huihui-ai_Qwen3-Coder-Next-abliterated-GGUF",
-    "qwen3.8-27b-chat-medium-abl": "llama-cpp/huihui_ai_Qwen3.8-abliterated_27b",
+    # RETARGETED 2026-12-04: the huihui 27b abliterated base was RETIRED on goldfishbowl's box
+    # (17.7 GB reclaimed, "6x slower end-to-end and identical on refusals"). The surviving uncensored
+    # 27B is the same base they kept, so the alias keeps its meaning instead of 404ing.
+    "qwen3.8-27b-chat-medium-abl": "Qwen3.8-27B-OBLITERATED",
+    # Added 2026-12-04 after checking their live list (engine 2026.12.1). Inkling 2 Mini is a looped
+    # transformer with 1M native context — the only really long-context option on the box.
+    # CAVEAT (goldfishbowl's own note): its template's reasoning_effort is numeric and Studio injects
+    # "high" by default, which burns the entire output budget on reasoning before any answer — a small
+    # max_tokens returns "the model used its whole output allowance". Pass reasoning_effort="low"/"none"
+    # or raise max_tokens substantially.
+    "inkling-2-mini-chat-xlarge": "Inkling-2-Mini-Q8_K_XL",
+    "inkling-2-mini-chat-medium": "Inkling-2-Mini-Heretic-Q4_K_M",
+    "qwen4-35b-a3b-chat-medium": "Qwen4-35B-A3B-Q4_K_M",
+    "qwen4-35b-a3b-chat-medium-abl": "Qwen4-35B-A3B-Uncensored-Q4_K_M",
+    "nemotron-74b-reasoning-medium": "NVIDIA-Nemotron-3.5-Bolt-74B-A9B-Abliterated-24GB-GGUF",
+    "ornith-1.5-122b-chat-ab": "Ornith-1.5-122B-Uncensored-GGUF",
     "gemma4-26b-chat-medium-qat": "llama-cpp/huihui_ai_gemma-4-abliterated_26b-qat",
     "qwen3-coder-30b-abl": "llama-cpp/huihui_ai_qwen3-coder-abliterated_30b",
     "llama3.3-70b-chat-xlarge": "llama-cpp/llama3.3-70b_latest",
