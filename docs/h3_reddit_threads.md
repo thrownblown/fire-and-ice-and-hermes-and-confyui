@@ -439,6 +439,31 @@ Last full re-review: 2026-10-31 → 2026-11-04 (`docs/h3_reddit_research_2026-11
   Kijai/MiniMax-H3-experimental discussions/68. Cosmetic/speed only: it makes in-progress previews
   cheap, it does not change the final decode.
 
+## [READ] "Film Auteur Studio — a ComfyUI node that takes a single idea all the way to a complete film" (1y74rcf)
+- https://www.reddit.com/r/comfyui/comments/1y74rcf/film_auteur_studio_a_comfyui_node_that_takes_a
+- Repo: `github.com/triXope/ComfyUI-triXope` (cloned on the 5090 for inspection, NOT activated)
+- Digest: `docs/h3-community-notes-2026-11-28.md` §7 (pack analysis + overlap with our own work)
+- **This is the "1-stop H3 concept → movie" post**: one node takes a script (or generates one) through
+  cast/prop/location references, storyboard keyframes, per-shot H3 prompts (previewed and editable
+  BEFORE rendering), shots rendered with picture+voice carried from shot to shot, a multitrack timeline,
+  and a single MP4 export with a poster frame. Supports t2v, i2v, FL2V and ref2v; re-rolls any reference,
+  storyboard or clip on a new seed; renders only what is missing.
+- Why it mattered to us: two of its nodes overlap hand-built FNI work — `MiniMaxH3AVLatentConcat` (joins
+  two H3 audio/video LATENTS, where `core/h3_chain.py` rewrites graphs) and `h3_latent_upscale` (the
+  upscaler the motion-context pack expects). Caveats recorded: **no license file in the repo** (all rights
+  reserved by default), heavy vendored deps (basicsr, SAM3, DLSS runtime, face-restore models), placeholder
+  ffmpeg binaries, ~48 commits from 2 contributors, and its AI writer wants Ollama or a CLIP encoder —
+  our Ollama is retired, so the CLIP path or a goldfishbowl endpoint is the route.
+- Predecessor post: "Fully automated feature-length MiniMax H3" (1xunyzm) — see next entry.
+
+## [READ] "Fully automated feature-length MiniMax H3" (1xunyzm)
+- https://www.reddit.com/r/comfyui/comments/1xunyzm/fully_automated_featurelength_minimaxh3/
+- The earlier post the Film Auteur Studio node supersedes/merges ("since I posted the initial post about
+  two weeks ago, I've been at work updating and merging nodes"). Read via the Film Auteur Studio post's
+  own reference; the surviving, current form is `1y74rcf`.
+- Takeaway: this is where the "concept → feature-length film" idea entered the H3 community; the merged
+  single-node successor is what we evaluated.
+
 ## [TODO] Unread leads (named in digests, never pulled — status `todo` in the catalog)
 
 - `1w43syg` H3 ref2va neural-3D latent upscaling + gentle refinement workflow.
