@@ -216,8 +216,8 @@ Hard rules:
       caveat carried with the table: `magnum-v4-72b` declares native 32,768 while the VRAM fitter
       serves it at 177,408 cells — do not use it for long context.
 - **Open WebUI** (mh370 only, added 2026-10-25): chat UI at `http://localhost:8080` (bound
-  0.0.0.0, so also `http://<MH370_TS_IP>:8080` over Tailscale), **v0.13.5 as of 2026-12-04** (was
-  v0.12.4), `WEBUI_AUTH=true` —
+  0.0.0.0, so also `http://<MH370_TS_IP>:8080` over Tailscale), **v0.14.0 as of 2026-12-08** (was
+  v0.12.4, then 0.13.5 on 2026-12-04), `WEBUI_AUTH=true` —
   the first account created there becomes admin. **Re-pointed 2026-11-01 and the re-point LANDED:**
   the launcher now sets `OPENAI_API_BASE_URL(S)=http://goldfishbowl:8888/v1`, `ENABLE_OPENAI_API=true`,
   `ENABLE_OLLAMA_API=false` with the key read from the Hermes `.env`, and the running instance
