@@ -22,7 +22,7 @@ re-run it before changing a value; never edit from memory.
 | | mh370 (the "4090 box") | tombstone (the "5090 box") | goldfishbowl (model-server box) |
 |---|---|---|---|
 | OS | Windows 11, git-bash/MSYS shell | Ubuntu Linux | Linux |
-| GPU | RTX 4090, 24 GB (driver 617.42) | RTX 5090, 32 GB (cudaMallocAsync) | 2x Radeon AI PRO R9700, 64 GB total (ROCm) — reported by goldfishbowl's own STATUS 2026-11-01; not probeable from mh370 |
+| GPU | RTX 4090, 24 GB (driver 621.47, staged 2026-12-08) | RTX 5090, 32 GB (cudaMallocAsync) | 2x Radeon AI PRO R9700, 64 GB total (ROCm) — reported by goldfishbowl's own STATUS 2026-11-01; not probeable from mh370 |
 | RAM | 68 GB | 66 GB | unknown |
 | LAN IP | <LAN_IP> (flapping) | <LAN_IP> (flapping) | <LAN_IP> (per goldfishbowl 2026-11-01; was <ROUTER_IP>) |
 | Tailscale | <MH370_TS_IP> | <TOMBSTONE_TS_IP> | <GOLDFISHBOWL_TS_IP> · MagicDNS `goldfishbowl` |
@@ -48,6 +48,18 @@ Hard rules:
 - Jobs run on either rig regardless of type — never assume the rig from the job kind;
   identify the instance (verify command above) when it matters.
 - Windows box IPv6 is broken (IPv6-resolving hosts reset with WinError 10054): always `curl -4`.
+- **mh370 is BSOD-prone under local ComfyUI load (verified 2026-12-08).** Two `0xFC` bugchecks
+  30 minutes apart, both mid Qwen-Edit batches (19,483 MB staged per prompt). There is **no TDR
+  override** on this box and TDR recovery works (separate LiveKernelEvent 141 watchdog dumps), so a
+  crash here means memory corruption, not a hung GPU. Consequence for every client: **a job on
+  mh370 can vanish mid-render with no error** — a dropped local-ComfyUI (`:8188`) or LM Studio
+  (`:1234`) connection during a batch is a possible machine reboot, not an app fault; retry after
+  ~90 s and check the evidence trail before blaming the app. Trail: `E:\FNI\logs\crash_watch.log`
+  (10 s GPU + ComfyUI samples, autostart at logon), dumps in `E:\FNI\logs\crashdumps\`, kernel
+  events via `Get-WinEvent -FilterHashtable @{LogName='System';Id=41,1001}`. Do not leave a render
+  unattended overnight here until the cause is settled.
+- CUDA sysmem fallback on mh370 is **prefer no sysmem fallback** — a VRAM overcommit fails the
+  allocation instead of silently paging to host RAM, so an OOM reads as an error, not as slowness.
 
 ## 2. Services
 
