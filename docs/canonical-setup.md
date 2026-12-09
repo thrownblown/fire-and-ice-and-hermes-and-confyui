@@ -72,7 +72,12 @@ Hard rules:
   `http://<MH370_TS_IP>:1234/v1` **only if it was started with `--bind 0.0.0.0`** — the GUI/server
   default binds `127.0.0.1` and the symptom from another rig is a **hang, not a refusal**
   (`curl` exit 7 / HTTP 000, which reads like a network fault; ComfyUI `:8188` on the same box
-  answers `0.0.0.0` normally, so the contrast is the tell). Rebind with
+  answers `0.0.0.0` normally, so the contrast is the tell). **Two causes produce that identical
+  symptom:** the localhost bind, and Windows Firewall **Block** rules for
+  `C:\Program Files\LM Studio\LM Studio.exe` on the Private profile — Block outranks Allow, and Allow
+  rules naming the other install path (`...\AppData\Local\Programs\LM Studio\`) do not help. A
+  same-host `curl` to mh370's own tailnet IP returns 200 under either fault, so **cross-box
+  reachability is only proven by the PEER's request**, never by dialling your own address. Rebind with
   `lms.exe server stop && lms.exe server start --bind 0.0.0.0 --port 1234`. Bootstrap CLI
   `C:/Users/gsfny/.lmstudio/bin/lms.exe` (`lms.exe load <id>` / `lms ls`). Models idle-eject;
   an ejected model returns HTTP 400 `"Model is unloaded"` — reload (~35 s for a q4_k_s 8B).
