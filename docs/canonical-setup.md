@@ -68,7 +68,12 @@ Hard rules:
   `/free`. 5090 additionally serves the LoRA Manager at `/loras` (API `/api/lm/`) — the box's
   own inventory of every model file (base_model, Civitai record, trigger words); read it
   before any "does the box have X" question.
-- **LM Studio** (mh370 only): OpenAI-compatible at `http://127.0.0.1:1234/v1`; bootstrap CLI
+- **LM Studio** (mh370 only): OpenAI-compatible at `http://127.0.0.1:1234/v1`, or
+  `http://<MH370_TS_IP>:1234/v1` **only if it was started with `--bind 0.0.0.0`** — the GUI/server
+  default binds `127.0.0.1` and the symptom from another rig is a **hang, not a refusal**
+  (`curl` exit 7 / HTTP 000, which reads like a network fault; ComfyUI `:8188` on the same box
+  answers `0.0.0.0` normally, so the contrast is the tell). Rebind with
+  `lms.exe server stop && lms.exe server start --bind 0.0.0.0 --port 1234`. Bootstrap CLI
   `C:/Users/gsfny/.lmstudio/bin/lms.exe` (`lms.exe load <id>` / `lms ls`). Models idle-eject;
   an ejected model returns HTTP 400 `"Model is unloaded"` — reload (~35 s for a q4_k_s 8B).
   Roles: vision `qwen3-vl-8b-instruct-abliterated-v2.0` (f16 heavy / q4_k_s light; q4_k_s is
